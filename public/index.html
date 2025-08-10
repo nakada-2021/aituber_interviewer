@@ -1,81 +1,410 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Live2D Interview Mock</title>
   <style>
-    body { margin:0; font-family: ui-sans-serif, system-ui; background:#0b1020; color:#f3f5ff; }
-    header { padding:12px 16px; background:#121735; position:sticky; top:0; z-index:10; }
-    .wrap { display:grid; grid-template-columns: 3fr 2fr; gap:12px; padding:12px; height: calc(100vh - 56px); }
-    .panel { background:#121735; border:1px solid #202750; border-radius:12px; padding:12px; overflow:auto; }
-    .row { display:flex; gap:8px; align-items:center; margin:8px 0; }
-    button { background:#2a5fff; color:white; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; }
-    button.secondary { background:#233; }
-    textarea, input { width:100%; background:#0e1328; color:#dfe6ff; border:1px solid #243058; border-radius:8px; padding:8px; }
-    .live2d { width:100%; height:100%; background:#0a0f24; display:flex; align-items:center; justify-content:center; position:relative; }
-    canvas { border-radius:12px; }
-    .ctx { font-size:12px; color:#a7b1d6; white-space:pre-wrap; }
-    .logs { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; }
-    .rec { position:absolute; top:10px; left:10px; padding:2px 6px; border-radius:6px; background:#a00; color:#fff; display:none; font-size:11px; font-weight:bold; }
-    .status { position:absolute; top:10px; right:10px; padding:4px 8px; border-radius:6px; background:#333; color:#fff; font-size:11px; }
-    .status.success { background:#0a5; }
-    .status.warning { background:#a50; }
-    .status.error { background:#a00; }
-    .loading { display:inline-block; width:12px; height:12px; border:2px solid #f3f5ff; border-top:2px solid transparent; border-radius:50%; animation:spin 1s linear infinite; margin-right:8px; }
-    @keyframes spin { 0% { transform:rotate(0deg); } 100% { transform:rotate(360deg); } }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+    
+    h1 {
+      text-align: center;
+      color: #4a5568;
+      margin-bottom: 30px;
+      font-size: 2.5em;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .language-selector {
+      text-align: center;
+      margin-bottom: 30px;
+      padding: 20px;
+      background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+      border-radius: 10px;
+      border: 2px solid #e2e8f0;
+    }
+    
+    .lang-btn {
+      display: inline-block;
+      margin: 0 10px;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      border: 2px solid #cbd5e0;
+      border-radius: 25px;
+      background: white;
+      color: #4a5568;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    
+    .lang-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      border-color: #667eea;
+    }
+    
+    .lang-btn.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-color: #667eea;
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+    
+    .live2d-container {
+      background: #f8f9fa;
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      border: 2px solid #e9ecef;
+      min-height: 500px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    
+    .controls {
+      background: #f8f9fa;
+      border-radius: 15px;
+      padding: 20px;
+      border: 2px solid #e9ecef;
+    }
+    
+    .control-group {
+      margin-bottom: 25px;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    
+    .control-group h3 {
+      margin-top: 0;
+      color: #2d3748;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+      font-size: 1.3em;
+    }
+    
+    .btn {
+      background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      margin: 5px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(66, 153, 225, 0.3);
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(66, 153, 225, 0.4);
+    }
+    
+    .btn:active {
+      transform: translateY(0);
+    }
+    
+    .btn.danger {
+      background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+      box-shadow: 0 4px 15px rgba(245, 101, 101, 0.3);
+    }
+    
+    .btn.danger:hover {
+      box-shadow: 0 8px 25px rgba(245, 101, 101, 0.4);
+    }
+    
+    .btn.success {
+      background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+      box-shadow: 0 4px 15px rgba(72, 187, 120, 0.3);
+    }
+    
+    .btn.success:hover {
+      box-shadow: 0 8px 25px rgba(72, 187, 120, 0.4);
+    }
+    
+    .btn.warning {
+      background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+      box-shadow: 0 4px 15px rgba(237, 137, 54, 0.3);
+    }
+    
+    .btn.warning:hover {
+      box-shadow: 0 8px 25px rgba(237, 137, 54, 0.4);
+    }
+    
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.3s ease;
+      box-sizing: border-box;
+    }
+    
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: #4299e1;
+      box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+    }
+    
+    .status {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    
+    .status.info {
+      background: #bee3f8;
+      color: #2b6cb0;
+    }
+    
+    .status.success {
+      background: #c6f6d5;
+      color: #2f855a;
+    }
+    
+    .status.error {
+      background: #fed7d7;
+      color: #c53030;
+    }
+    
+    .logs {
+      background: #2d3748;
+      color: #e2e8f0;
+      padding: 20px;
+      border-radius: 10px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      border: 2px solid #4a5568;
+    }
+    
+    .test-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    .test-btn {
+      background: linear-gradient(135deg, #9f7aea 0%, #805ad5 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(159, 122, 234, 0.3);
+    }
+    
+    .test-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(159, 122, 234, 0.4);
+    }
+    
+    .expression-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    .expression-btn {
+      background: linear-gradient(135deg, #f6ad55 0%, #ed8936 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(246, 173, 85, 0.3);
+    }
+    
+    .expression-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(246, 173, 85, 0.4);
+    }
+    
+    @media (max-width: 768px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+      
+      .container {
+        padding: 20px;
+      }
+      
+      .lang-btn {
+        margin: 5px;
+        padding: 10px 20px;
+        font-size: 14px;
+      }
+    }
   </style>
-  <!-- CDN: Pixi + pixi-live2d-display v4 -->
-  <script src="https://unpkg.com/pixi.js@7/dist/pixi.min.js"></script>
-  <script src="https://unpkg.com/pixi-live2d-display@4"></script>
 </head>
 <body>
-  <header>
-    <strong>Live2D Interview Mock</strong>
-  </header>
-  <div class="wrap">
-    <div class="panel live2d">
-      <div class="rec" id="recBadge">● REC</div>
-      <div class="status" id="statusBadge">初期化中...</div>
-      <div id="stage"></div>
+  <div class="container">
+    <h1>🎭 Live2D Interview Mock</h1>
+    
+    <!-- 多言語対応説明 -->
+    <div class="language-selector">
+      <h3>🌍 言語選択 / Language Selection / 语言选择</h3>
+      <p style="margin: 10px 0; color: #666; font-size: 14px;">
+        AIリクエスト・レスポンスが多言語対応しています。入力テキストの言語を自動検出し、適切な言語でAIが応答します。
+        <br>AI requests and responses support multiple languages. The system automatically detects the input text language and AI responds in the appropriate language.
+        <br>AI请求和响应支持多语言。系统自动检测输入文本语言，AI以适当的语言响应。
+      </p>
+      <button class="lang-btn active" data-lang="ja" onclick="switchLanguage('ja')">🇯🇵 日本語</button>
+      <button class="lang-btn" data-lang="zh" onclick="switchLanguage('zh')">🇨🇳 中文</button>
+      <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">🇺🇸 English</button>
     </div>
-    <div class="panel">
-      <div class="row">
-        <button id="btnAsk">/ask-next</button>
-        <button class="secondary" id="btnSpeak">/speak</button>
-        <input id="inputText" placeholder="手動で読み上げるテキスト" />
+    
+    <!-- AI機能説明 -->
+    <div style="background: linear-gradient(135deg, #e6fffa 0%, #b2f5ea 100%); border-radius: 10px; padding: 20px; margin-bottom: 20px; border: 2px solid #81e6d9;">
+      <h3 style="margin-top: 0; color: #2d3748;">🤖 AI機能 / AI Features / AI功能</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; font-size: 14px;">
+        <div>
+          <strong>🇯🇵 日本語:</strong>
+          <ul style="margin: 5px 0; padding-left: 20px;">
+            <li>言語自動検出</li>
+            <li>AI面接官フィードバック</li>
+            <li>詳細分析と改善提案</li>
+            <li>フォローアップ質問生成</li>
+          </ul>
+        </div>
+        <div>
+          <strong>🇨🇳 中文:</strong>
+          <ul style="margin: 5px 0; padding-left: 20px;">
+            <li>语言自动检测</li>
+            <li>AI面试官反馈</li>
+            <li>详细分析和改进建议</li>
+            <li>后续问题生成</li>
+          </ul>
+        </div>
+        <div>
+          <strong>🇺🇸 English:</strong>
+          <ul style="margin: 5px 0; padding-left: 20px;">
+            <li>Automatic language detection</li>
+            <li>AI interviewer feedback</li>
+            <li>Detailed analysis & suggestions</li>
+            <li>Follow-up question generation</li>
+          </ul>
+        </div>
       </div>
-      <div class="row">
-        <input id="scoreJson" placeholder='{"tech_fit":4, "teamwork":5}' />
-        <button id="btnScore">/score</button>
-      </div>
-      <div class="row">
-        <button id="btnStartRec">録画開始</button>
-        <button class="secondary" id="btnStopRec">録画停止</button>
-      </div>
-      <div class="row">
-        <button class="secondary" onclick="setExpression('happy')">😊 Happy</button>
-        <button class="secondary" onclick="setExpression('sad')">😢 Sad</button>
-        <button class="secondary" onclick="setExpression('angry')">😠 Angry</button>
-        <button class="secondary" onclick="setExpression('surprised')">😲 Surprised</button>
-      </div>
-      <div class="row">
-        <button class="secondary" onclick="setExpression('serious')">😐 Serious</button>
-        <button class="secondary" onclick="setExpression('determined')">😤 Determined</button>
-        <button class="secondary" onclick="setExpression('focused')">🤔 Focused</button>
-        <button class="secondary" onclick="setExpression('neutral')">😐 Neutral</button>
-      </div>
-      <div class="row">
-        <button class="secondary" onclick="testQuestion('技術的な課題にどのように取り組みましたか？')">🔧 技術質問</button>
-        <button class="secondary" onclick="testQuestion('チームでの対立をどのように解決しましたか？')">👥 チーム質問</button>
-        <button class="secondary" onclick="testQuestion('プロジェクトの成功体験を教えてください')">🎉 成功質問</button>
-      </div>
-      <h4>質問のコンテキスト（疑似RAG）</h4>
-      <div class="ctx" id="ctx"></div>
-      <h4>ログ</h4>
-      <div class="logs" id="logs"></div>
     </div>
+    
+    <div class="main-content">
+      <!-- Live2D表示エリア -->
+      <div class="live2d-container">
+        <div id="statusBadge" class="status info">初期化中...</div>
+        <div id="live2d-container"></div>
+      </div>
+      
+      <!-- コントロールパネル -->
+      <div class="controls">
+        <!-- 基本操作 -->
+        <div class="control-group">
+          <h3>🎮 基本操作</h3>
+          <button class="btn" id="btnAsk">次の質問を要求</button>
+          <button class="btn" id="btnSpeak">手動読み上げ</button>
+          <button class="btn" id="btnScore">採点送信</button>
+        </div>
+        
+        <!-- 録画制御 -->
+        <div class="control-group">
+          <h3>🎬 録画制御</h3>
+          <button class="btn success" id="btnStartRec">録画開始</button>
+          <button class="btn danger" id="btnStopRec">録画停止</button>
+        </div>
+        
+        <!-- 表情テスト -->
+        <div class="control-group">
+          <h3>😊 表情テスト</h3>
+          <div class="expression-buttons">
+            <button class="expression-btn" onclick="setExpression('neutral')">😐 通常</button>
+            <button class="expression-btn" onclick="setExpression('happy')">😊 笑顔</button>
+            <button class="expression-btn" onclick="setExpression('serious')">😐 真剣</button>
+            <button class="expression-btn" onclick="setExpression('surprised')">😲 驚き</button>
+            <button class="expression-btn" onclick="setExpression('sad')">😢 悲しい</button>
+            <button class="expression-btn" onclick="setExpression('angry')">😠 怒り</button>
+            <button class="expression-btn" onclick="setExpression('determined')">😤 決意</button>
+            <button class="expression-btn" onclick="setExpression('focused')">🤔 集中</button>
+          </div>
+        </div>
+        
+        <!-- 質問テスト -->
+        <div class="control-group">
+          <h3>❓ 質問テスト</h3>
+          <div class="test-buttons">
+            <button class="test-btn" data-test="tech" onclick="testQuestion('tech')">🔧 技術質問</button>
+            <button class="test-btn" data-test="team" onclick="testQuestion('team')">👥 チーム質問</button>
+            <button class="test-btn" data-test="success" onclick="testQuestion('success')">🎉 成功質問</button>
+          </div>
+        </div>
+        
+        <!-- 手動入力 -->
+        <div class="control-group">
+          <h3>✍️ 手動入力 / Manual Input / 手动输入</h3>
+          <p style="margin: 5px 0; color: #666; font-size: 12px;">
+            🇯🇵 テキストを入力すると言語を自動検出し、AIが面接官として応答します<br>
+            🇨🇳 输入文本后自动检测语言，AI作为面试官回应<br>
+            🇺🇸 Enter text to auto-detect language, AI responds as interviewer
+          </p>
+          <input type="text" id="inputText" placeholder="手動で読み上げるテキスト（日本語・中国語・英語対応）">
+          <textarea id="scoreJson" rows="3" placeholder='{"tech_fit":4, "teamwork":5}'></textarea>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ログ表示 -->
+    <div class="logs" id="logs">ログがここに表示されます...</div>
   </div>
+
+  <!-- Live2D関連ライブラリ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/6.5.1/pixi.min.js"></script>
+  <script src="https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/guansss/pixi-live2d-display/dist/index.min.js"></script>
+  
+  <!-- メインアプリケーション -->
   <script type="module" src="./app.js"></script>
 </body>
 </html>

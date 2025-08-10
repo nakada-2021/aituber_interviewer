@@ -37,7 +37,7 @@ function createFallbackPlaceholder() {
 // Live2D初期化
 export async function initLive2D() {
   try {
-    const view = document.getElementById("stage");
+    const view = document.getElementById("live2d-container");
     app = new PIXI.Application({ 
       width: view.clientWidth, 
       height: view.clientHeight, 
@@ -95,7 +95,7 @@ export async function initLive2D() {
   } catch(e) {
     log("Live2D initialization failed: " + e.message);
     updateStatus("Live2D初期化失敗", "error");
-    const view = document.getElementById("stage");
+    const view = document.getElementById("live2d-container");
     const errorPlaceholder = createFallbackPlaceholder();
     view.appendChild(errorPlaceholder);
   }

@@ -1,10 +1,87 @@
 // UI制御関連の機能
-import { log } from './utils.js';
+import { log, currentLanguage, LANGUAGES, setLanguage, detectLanguage, generateAIPrompt } from './utils.js';
 import { speak, adjustExpressionForQuestion } from './tts.js';
 
-// テスト用質問文読み上げ機能
-window.testQuestion = function(questionText) {
-  log(`Testing question: ${questionText}`);
+// 多言語対応のテスト質問文
+const TEST_QUESTIONS = {
+  ja: {
+    tech: "技術的な課題にどのように取り組みましたか？",
+    team: "チームでの対立をどのように解決しましたか？",
+    success: "プロジェクトの成功体験を教えてください"
+  },
+  zh: {
+    tech: "您是如何应对技术挑战的？",
+    team: "您是如何解决团队冲突的？",
+    success: "请分享项目成功的经验"
+  },
+  en: {
+    tech: "How did you approach technical challenges?",
+    team: "How did you resolve team conflicts?",
+    success: "Please share your project success experience"
+  }
+};
+
+// 多言語対応のUIテキスト
+const UI_TEXTS = {
+  ja: {
+    inputPlaceholder: "手動で読み上げるテキスト（日本語・中国語・英語対応）",
+    scorePlaceholder: '{"tech_fit":4, "teamwork":5}',
+    techBtn: "🔧 技術質問",
+    teamBtn: "👥 チーム質問",
+    successBtn: "🎉 成功質問",
+    languageDetected: "言語検出: ",
+    aiProcessing: "AI処理中...",
+    aiResponse: "AI応答: ",
+    noTextError: "テキストが入力されていません",
+    requestSent: "リクエスト送信完了",
+    requestFailed: "リクエスト失敗: ",
+    scoreSubmitted: "採点送信完了",
+    scoreFailed: "採点送信失敗: ",
+    questionRequested: "次の質問を要求しました",
+    questionFailed: "質問要求失敗: "
+  },
+  zh: {
+    inputPlaceholder: "手动朗读文本（支持日语・中文・英语）",
+    scorePlaceholder: '{"tech_fit":4, "teamwork":5}',
+    techBtn: "🔧 技术问题",
+    teamBtn: "👥 团队问题",
+    successBtn: "🎉 成功经验",
+    languageDetected: "语言检测: ",
+    aiProcessing: "AI处理中...",
+    aiResponse: "AI回复: ",
+    noTextError: "未输入文本",
+    requestSent: "请求发送完成",
+    requestFailed: "请求失败: ",
+    scoreSubmitted: "评分提交完成",
+    scoreFailed: "评分提交失败: ",
+    questionRequested: "已请求下一个问题",
+    questionFailed: "问题请求失败: "
+  },
+  en: {
+    inputPlaceholder: "Text to read aloud manually (Supports Japanese, Chinese, English)",
+    scorePlaceholder: '{"tech_fit":4, "teamwork":5}',
+    techBtn: "🔧 Tech Question",
+    teamBtn: "👥 Team Question",
+    successBtn: "🎉 Success Story",
+    languageDetected: "Language detected: ",
+    aiProcessing: "AI processing...",
+    aiResponse: "AI response: ",
+    noTextError: "No text provided",
+    requestSent: "Request sent successfully",
+    requestFailed: "Request failed: ",
+    scoreSubmitted: "Score submitted successfully",
+    scoreFailed: "Score submission failed: ",
+    questionRequested: "Next question requested",
+    questionFailed: "Question request failed: "
+  }
+};
+
+// テスト用質問文読み上げ機能（多言語対応）
+window.testQuestion = function(questionType) {
+  const questions = TEST_QUESTIONS[currentLanguage.code] || TEST_QUESTIONS.ja;
+  const questionText = questions[questionType] || questions.tech;
+  
+  log(`Testing question (${currentLanguage.name}): ${questionText}`);
   
   // 質問文の内容に応じて表情を調整
   adjustExpressionForQuestion(questionText);
@@ -17,6 +94,76 @@ window.testQuestion = function(questionText) {
   });
 };
 
+// 言語切り替え機能
+window.switchLanguage = function(langCode) {
+  setLanguage(langCode);
+  
+  // 言語切り替え後にサンプルテキストを更新
+  updateSampleTexts();
+};
+
+// サンプルテキストの更新
+function updateSampleTexts() {
+  const texts = UI_TEXTS[currentLanguage.code] || UI_TEXTS.ja;
+  
+  // プレースホルダーテキストを更新
+  const inputText = document.getElementById("inputText");
+  const scoreJson = document.getElementById("scoreJson");
+  if (inputText) inputText.placeholder = texts.inputPlaceholder;
+  if (scoreJson) scoreJson.placeholder = texts.scorePlaceholder;
+  
+  // ボタンテキストを更新
+  const techBtn = document.querySelector('[data-test="tech"]');
+  const teamBtn = document.querySelector('[data-test="team"]');
+  const successBtn = document.querySelector('[data-test="success"]');
+  
+  if (techBtn) techBtn.textContent = texts.techBtn;
+  if (teamBtn) teamBtn.textContent = texts.teamBtn;
+  if (successBtn) successBtn.textContent = texts.successBtn;
+}
+
+// 言語検出結果の表示
+function showLanguageDetection(text) {
+  const detectedLang = detectLanguage(text);
+  const langNames = { ja: '日本語', zh: '中文', en: 'English' };
+  const texts = UI_TEXTS[currentLanguage.code] || UI_TEXTS.ja;
+  
+  log(`${texts.languageDetected}${langNames[detectedLang]} (${detectedLang})`);
+  return detectedLang;
+}
+
+// AIリクエスト処理
+async function processAIRequest(text, detectedLang) {
+  const texts = UI_TEXTS[currentLanguage.code] || UI_TEXTS.ja;
+  
+  try {
+    // AI処理中の表示
+    log(texts.aiProcessing);
+    
+    const response = await fetch("/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ 
+        text, 
+        language: detectedLang,
+        aiRequest: true 
+      })
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
+    
+    const result = await response.json();
+    log(`${texts.aiResponse}${result.aiResponse || '処理完了'}`);
+    
+    return result;
+  } catch (error) {
+    log(`${texts.requestFailed}${error.message}`);
+    throw error;
+  }
+}
+
 // UIボタンのイベントハンドラ
 document.addEventListener('DOMContentLoaded', () => {
   // 質問要求ボタン
@@ -26,31 +173,35 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
-      log("Next question requested successfully");
+      const texts = UI_TEXTS[currentLanguage.code] || UI_TEXTS.ja;
+      log(texts.questionRequested);
     } catch (error) {
-      log(`Failed to request next question: ${error.message}`);
+      const texts = UI_TEXTS[currentLanguage.code] || UI_TEXTS.ja;
+      log(`${texts.questionFailed}${error.message}`);
     }
   };
 
-  // 手動読み上げボタン
+  // 手動読み上げボタン（AI処理対応）
   document.getElementById("btnSpeak").onclick = async () => {
     try {
       const text = document.getElementById("inputText").value.trim();
       if (!text) {
-        log("No text provided for speech");
+        const texts = UI_TEXTS[currentLanguage.code] || UI_TEXTS.ja;
+        log(texts.noTextError);
         return;
       }
-      const response = await fetch("/speak", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text })
-      });
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-      log("Speech request sent successfully");
+      
+      // 言語検出と表示
+      const detectedLang = showLanguageDetection(text);
+      
+      // AIリクエスト処理
+      await processAIRequest(text, detectedLang);
+      
+      const texts = UI_TEXTS[currentLanguage.code] || UI_TEXTS.ja;
+      log(texts.requestSent);
     } catch (error) {
-      log(`Failed to send speech request: ${error.message}`);
+      const texts = UI_TEXTS[currentLanguage.code] || UI_TEXTS.ja;
+      log(`${texts.requestFailed}${error.message}`);
     }
   };
 
@@ -73,9 +224,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
-      log("Score submitted successfully");
+      const texts = UI_TEXTS[currentLanguage.code] || UI_TEXTS.ja;
+      log(texts.scoreSubmitted);
     } catch (error) {
-      log(`Failed to submit score: ${error.message}`);
+      const texts = UI_TEXTS[currentLanguage.code] || UI_TEXTS.ja;
+      log(`${texts.scoreFailed}${error.message}`);
     }
   };
 
@@ -87,6 +240,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById("btnStopRec").onclick = () => {
     window.stopRecording();
   };
+  
+  // 初期化時にサンプルテキストを更新
+  updateSampleTexts();
 });
 
 // ページ離脱時のクリーンアップ

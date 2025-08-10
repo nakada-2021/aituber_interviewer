@@ -1,0 +1,58 @@
+[
+  {
+    "id": "tech_challenge_ja",
+    "text": "技術的な課題にどのように取り組みましたか？具体的な例を教えてください。",
+    "hint": "技術, 課題, 解決, アプローチ",
+    "category": "technical",
+    "difficulty": "medium"
+  },
+  {
+    "id": "team_conflict_ja",
+    "text": "チームでの対立をどのように解決しましたか？その経験から学んだことは？",
+    "hint": "チーム, 対立, 解決, コミュニケーション",
+    "category": "teamwork",
+    "difficulty": "hard"
+  },
+  {
+    "id": "project_success_ja",
+    "text": "プロジェクトの成功体験を教えてください。どのような要因が成功につながりましたか？",
+    "hint": "プロジェクト, 成功, 要因, 成果",
+    "category": "leadership",
+    "difficulty": "medium"
+  },
+  {
+    "id": "learning_ja",
+    "text": "新しい技術を学ぶ際、どのような方法で効率的に習得していますか？",
+    "hint": "学習, 技術, 習得, 効率",
+    "category": "learning",
+    "difficulty": "easy"
+  },
+  {
+    "id": "failure_ja",
+    "text": "プロジェクトで失敗した経験はありますか？その経験から何を学びましたか？",
+    "hint": "失敗, 経験, 学習, 改善",
+    "category": "resilience",
+    "difficulty": "hard"
+  },
+  {
+    "id": "mentoring_ja",
+    "text": "他のメンバーを指導した経験はありますか？どのようなアプローチを取りましたか？",
+    "hint": "指導, メンタリング, アプローチ, 成長",
+    "category": "leadership",
+    "difficulty": "medium"
+  },
+  {
+    "id": "deadline_ja",
+    "text": "締切が迫っている状況で、どのように優先順位を決めて対応しますか？",
+    "hint": "締切, 優先順位, 対応, 時間管理",
+    "category": "time_management",
+    "difficulty": "medium"
+  },
+  {
+    "id": "innovation_ja",
+    "text": "既存のプロセスを改善するアイデアを思いついたことはありますか？",
+    "hint": "改善, プロセス, アイデア, イノベーション",
+    "category": "innovation",
+    "difficulty": "hard"
+  }
+]
