@@ -2,6 +2,86 @@
 import { log, currentLanguage, LANGUAGES, setLanguage, detectLanguage, generateAIPrompt } from './utils.js';
 import { speak, adjustExpressionForQuestion } from './tts.js';
 
+// LLMプロバイダー管理
+let currentLLMProvider = 'local';
+let llmProviders = {};
+
+// LLMプロバイダー情報を取得
+async function fetchLLMProviders() {
+  try {
+    const response = await fetch('/api/llm/providers');
+    if (response.ok) {
+      const data = await response.json();
+      llmProviders = data.providers;
+      updateLLMProviderUI();
+    }
+  } catch (error) {
+    log(`LLMプロバイダー情報の取得に失敗: ${error.message}`);
+  }
+}
+
+// LLMプロバイダーを変更
+async function changeLLMProvider(providerKey) {
+  try {
+    const response = await fetch('/api/llm/provider', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider: providerKey })
+    });
+    
+    if (response.ok) {
+      const data = await response.json();
+      currentLLMProvider = providerKey;
+      log(`LLMプロバイダーを変更: ${data.providerInfo.name}`);
+      updateLLMProviderUI();
+    }
+  } catch (error) {
+    log(`LLMプロバイダーの変更に失敗: ${error.message}`);
+  }
+}
+
+// LLMプロバイダーUIを更新
+function updateLLMProviderUI() {
+  const container = document.getElementById('llmProviderSelector');
+  if (!container) return;
+  
+  container.innerHTML = '';
+  
+  Object.entries(llmProviders).forEach(([key, provider]) => {
+    const button = document.createElement('button');
+    button.className = `llm-provider-btn ${provider.isCurrent ? 'active' : ''}`;
+    button.onclick = () => changeLLMProvider(key);
+    
+    const statusIcon = provider.available ? '🟢' : '🔴';
+    const currentIcon = provider.isCurrent ? '⭐' : '';
+    
+    button.innerHTML = `
+      ${statusIcon} ${provider.name} ${currentIcon}
+      <br><small>${provider.type}</small>
+    `;
+    
+    container.appendChild(button);
+  });
+}
+
+// LLMステータスを更新
+async function updateLLMStatus() {
+  try {
+    const response = await fetch('/api/llm/status');
+    if (response.ok) {
+      const data = await response.json();
+      const statusElement = document.getElementById('llmStatus');
+      if (statusElement && data.currentProvider) {
+        statusElement.innerHTML = `
+          <strong>現在のLLM:</strong> ${data.currentProvider.name} (${data.currentProvider.type})
+        `;
+      }
+    }
+  } catch (error) {
+    log(`LLMステータスの更新に失敗: ${error.message}`);
+  }
+}
+
 // 多言語対応のテスト質問文
 const TEST_QUESTIONS = {
   ja: {
@@ -243,6 +323,13 @@ document.addEventListener('DOMContentLoaded', () => {
   
   // 初期化時にサンプルテキストを更新
   updateSampleTexts();
+  
+  // LLMプロバイダー情報を読み込み
+  fetchLLMProviders();
+  updateLLMStatus();
+  
+  // LLMステータスを定期的に更新
+  setInterval(updateLLMStatus, 30000); // 30秒ごとに更新
 });
 
 // ページ離脱時のクリーンアップ

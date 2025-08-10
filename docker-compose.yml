@@ -1,0 +1,160 @@
+version: '3.8'
+
+services:
+  # Ollama LLMコンテナ
+  ollama:
+    image: ollama/ollama:latest
+    container_name: aituber-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    restart: unless-stopped
+    networks:
+      - aituber-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # メインサーバーコンテナ
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    container_name: aituber-server
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+    environment:
+      - NODE_ENV=production
+      - PORT=5173
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - aituber-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5173/api/language"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # フロントエンド用Nginxコンテナ
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: aituber-frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./public:/usr/share/nginx/html
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - server
+    restart: unless-stopped
+    networks:
+      - aituber-network
+
+  # Redisコンテナ（セッション管理・キャッシュ用）
+  redis:
+    image: redis:7-alpine
+    container_name: aituber-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - aituber-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # PostgreSQLコンテナ（データ永続化用）
+  postgres:
+    image: postgres:15-alpine
+    container_name: aituber-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: aituber
+      POSTGRES_USER: aituber
+      POSTGRES_PASSWORD: aituber_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    restart: unless-stopped
+    networks:
+      - aituber-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aituber"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # 監視用コンテナ（Prometheus + Grafana）
+  monitoring:
+    image: prom/prometheus:latest
+    container_name: aituber-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    restart: unless-stopped
+    networks:
+      - aituber-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: aituber-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+    depends_on:
+      - monitoring
+    restart: unless-stopped
+    networks:
+      - aituber-network
+
+volumes:
+  ollama_data:
+    driver: local
+  redis_data:
+    driver: local
+  postgres_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
+
+networks:
+  aituber-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

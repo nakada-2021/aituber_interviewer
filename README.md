@@ -7,22 +7,58 @@
 ./
 ├─ package.json
 ├─ server.js            # Express + WebSocket（/speak, /events, 疑似RAG）
+├─ config/
+│   └─ llm-config.json # LLM設定（プロバイダー、モデル、プロンプト）
+├─ src/
+│   └─ llm/
+│       └─ llm-manager.js # LLM管理（環境変数ベース）
 ├─ data/
 │   ├─ docs.md          # RAG用ダミー社内ドキュメント
-│   └─ questions.json   # 面接の台本（/ask-next で1問ずつ）
+│   ├─ questions_ja.json # 日本語面接台本
+│   ├─ questions_zh.json # 中国語面接台本
+│   └─ questions_en.json # 英語面接台本
 └─ public/
     ├─ index.html       # Live2D + UI
     └─ app.js           # フロントロジック（TTS, Live2D, 録画）
 ```
 
 ## 使い方
+
+### 1. 依存インストール
 ```bash
-# 1) 依存インストール
 npm i
-# 2) 起動
-npm run dev
-# 3) ブラウザで http://localhost:5173 を開く
 ```
+
+### 2. 環境変数設定（オプション）
+LLMプロバイダーとモデルを環境変数で指定できます：
+
+```bash
+# Ollamaを使用する場合（デフォルト）
+export LLM_PROVIDER=ollama
+export LLM_MODEL=llama2:7b
+
+# OpenAIを使用する場合
+export LLM_PROVIDER=openai
+export LLM_MODEL=gpt-3.5-turbo
+# export OPENAI_API_KEY=your_api_key_here
+
+# Anthropicを使用する場合
+export LLM_PROVIDER=anthropic
+export LLM_MODEL=claude-3-sonnet-20240229
+# export ANTHROPIC_API_KEY=your_api_key_here
+
+# Google Geminiを使用する場合
+export LLM_PROVIDER=google
+export LLM_MODEL=gemini-pro
+# export GOOGLE_API_KEY=your_api_key_here
+```
+
+### 3. 起動
+```bash
+npm run dev
+```
+
+### 4. ブラウザで http://localhost:5173 を開く
 
 ---
 

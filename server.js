@@ -4,6 +4,7 @@ import { WebSocketServer } from "ws";
 import fs from "fs";
 import path from "path";
 import open from "open";
+import { llmManager } from "./src/llm/llm-manager.js";
 
 // ログ関数
 function log(message) {
@@ -109,6 +110,51 @@ app.get("/api/language", (req, res) => {
   }
 });
 
+// --- LLMプロバイダー管理 ---
+app.get("/api/llm/providers", async (req, res) => {
+  try {
+    const status = await llmManager.getProviderStatus();
+    res.json({ ok: true, providers: status });
+  } catch (error) {
+    log(`GET /api/llm/providers error: ${error.message}`);
+    res.status(500).json({ error: "internal server error" });
+  }
+});
+
+app.post("/api/llm/provider", (req, res) => {
+  try {
+    const { provider } = req.body || {};
+    if (llmManager.setCurrentProvider(provider)) {
+      const currentProvider = llmManager.getCurrentProvider();
+      log(`LLM provider changed to: ${currentProvider.name}`);
+      res.json({ ok: true, provider: provider, providerInfo: currentProvider });
+    } else {
+      res.status(400).json({ error: "invalid provider" });
+    }
+  } catch (error) {
+    log(`POST /api/llm/provider error: ${error.message}`);
+    res.status(500).json({ error: "internal server error" });
+  }
+});
+
+app.get("/api/llm/status", async (req, res) => {
+  try {
+    const currentProvider = llmManager.getCurrentProvider();
+    const status = await llmManager.getProviderStatus();
+    res.json({ 
+      ok: true, 
+      currentProvider: currentProvider ? {
+        name: currentProvider.name,
+        type: currentProvider.type
+      } : null,
+      allProviders: status
+    });
+  } catch (error) {
+    log(`GET /api/llm/status error: ${error.message}`);
+    res.status(500).json({ error: "internal server error" });
+  }
+});
+
 // --- Tiny pseudo-RAG (キーワード一致で抜粋) - 多言語対応 ---
 function pseudoRAG(query, language = currentLanguage) {
   const lines = docs[language] ? docs[language].split("\n") : [];
@@ -121,136 +167,86 @@ function pseudoRAG(query, language = currentLanguage) {
   return scored.filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3).map(x => `L${x.i+1}: ${x.l}`);
 }
 
-// --- AI処理の多言語対応 ---
-function processWithAI(text, language = currentLanguage) {
-  // 多言語AIプロンプトテンプレート
-  const aiPrompts = {
-    ja: {
-      system: "あなたは経験豊富な面接官です。応募者の回答に対して、建設的で具体的なフィードバックを提供してください。",
-      analysis: "回答を分析中です...",
-      feedback: "良い回答ですね。さらに詳しく説明してください。",
-      followUp: "その経験について、具体的にどのような課題がありましたか？",
-      technical: "技術的な詳細について、もう少し詳しく説明できますか？",
-      teamwork: "チームでの協力について、具体的な例を挙げてください。",
-      improvement: "改善点について、具体的なアクションプランを考えていますか？"
-    },
-    zh: {
-      system: "你是一位经验丰富的面试官。请对申请人的回答提供建设性和具体的反馈。",
-      analysis: "正在分析回答...",
-      feedback: "回答不错。请进一步详细说明。",
-      followUp: "关于那个经历，具体有什么挑战吗？",
-      technical: "关于技术细节，能更详细地说明吗？",
-      teamwork: "关于团队合作，能举具体的例子吗？",
-      improvement: "关于改进点，有具体的行动计划吗？"
-    },
-    en: {
-      system: "You are an experienced interviewer. Please provide constructive and specific feedback on the candidate's response.",
-      analysis: "Analyzing your response...",
-      feedback: "Good answer. Please elaborate further.",
-      followUp: "About that experience, what specific challenges did you face?",
-      technical: "Regarding technical details, could you explain more specifically?",
-      teamwork: "About teamwork, could you provide specific examples?",
-      improvement: "Regarding areas for improvement, do you have specific action plans?"
-    }
-  };
-  
-  const prompts = aiPrompts[language] || aiPrompts.ja;
-  
-  // テキストの内容に基づいて適切なレスポンスを選択
-  const lowerText = text.toLowerCase();
-  
-  // 言語別のキーワードマッチング
-  const keywordResponses = {
-    ja: {
-      "こんにちは": prompts.feedback,
-      "分析": prompts.analysis,
-      "技術": prompts.technical,
-      "チーム": prompts.teamwork,
-      "改善": prompts.improvement,
-      "経験": prompts.followUp
-    },
-    zh: {
-      "你好": prompts.feedback,
-      "分析": prompts.analysis,
-      "技术": prompts.technical,
-      "团队": prompts.teamwork,
-      "改进": prompts.improvement,
-      "经验": prompts.followUp
-    },
-    en: {
-      "hello": prompts.feedback,
-      "analyze": prompts.analysis,
-      "technical": prompts.technical,
-      "team": prompts.teamwork,
-      "improve": prompts.improvement,
-      "experience": prompts.followUp
-    }
-  };
-  
-  const keywords = keywordResponses[language] || keywordResponses.ja;
-  
-  // キーワードマッチング
-  for (const [keyword, response] of Object.entries(keywords)) {
-    if (lowerText.includes(keyword)) {
-      return response;
-    }
+// --- AI処理の多言語対応（LLM統合版） ---
+async function processWithAI(text, language = currentLanguage) {
+  try {
+    // LLMマネージャーを使用してAI応答を生成
+    const aiResponse = await llmManager.generateResponse('interviewer', language, text);
+    return aiResponse;
+  } catch (error) {
+    log(`LLM processing failed: ${error.message}`);
+    
+    // フォールバック: 従来のルールベース処理
+    const fallbackResponses = {
+      ja: "申し訳ございません。AI処理中にエラーが発生しました。",
+      zh: "抱歉，AI处理过程中出现错误。",
+      en: "Sorry, an error occurred during AI processing."
+    };
+    
+    return fallbackResponses[language] || fallbackResponses.ja;
   }
-  
-  // デフォルトレスポンス
-  return prompts.feedback;
 }
 
-// 高度なAI分析機能
-function analyzeResponseWithAI(text, language = currentLanguage) {
-  const analysisTemplates = {
-    ja: {
-      strengths: "強みとして以下が挙げられます：",
-      areas: "改善の余地がある領域：",
-      suggestions: "具体的な改善提案：",
-      followUp: "次の質問として以下をお勧めします："
-    },
-    zh: {
-      strengths: "优势包括：",
-      areas: "有改进空间的领域：",
-      suggestions: "具体改进建议：",
-      followUp: "建议下一个问题："
-    },
-    en: {
-      strengths: "Strengths include:",
-      areas: "Areas for improvement:",
-      suggestions: "Specific improvement suggestions:",
-      followUp: "Recommended next question:"
+// 高度なAI分析機能（LLM統合版）
+async function analyzeResponseWithAI(text, language = currentLanguage) {
+  try {
+    // LLMマネージャーを使用して詳細分析を生成
+    const analysis = await llmManager.generateResponse('analysis', language, text);
+    return analysis;
+  } catch (error) {
+    log(`LLM analysis failed: ${error.message}`);
+    
+    // フォールバック: 従来のルールベース分析
+    const analysisTemplates = {
+      ja: {
+        strengths: "強みとして以下が挙げられます：",
+        areas: "改善の余地がある領域：",
+        suggestions: "具体的な改善提案：",
+        followUp: "次の質問として以下をお勧めします："
+      },
+      zh: {
+        strengths: "优势包括：",
+        areas: "有改进空间的领域：",
+        suggestions: "具体改进建议：",
+        followUp: "建议下一个问题："
+      },
+      en: {
+        strengths: "Strengths include:",
+        areas: "Areas for improvement:",
+        suggestions: "Specific improvement suggestions:",
+        followUp: "Recommended next question:"
+      }
+    };
+    
+    const templates = analysisTemplates[language] || analysisTemplates.ja;
+    
+    // テキストの長さと内容に基づく分析
+    const wordCount = text.split(/\s+/).length;
+    const hasTechnicalTerms = /技術|技术|technical|code|programming|開発|开发|development/i.test(text);
+    const hasTeamTerms = /チーム|团队|team|協力|合作|collaboration/i.test(text);
+    
+    let analysis = "";
+    
+    if (wordCount < 20) {
+      analysis += `${templates.areas}回答が短すぎます。具体的な例や詳細を追加してください。\n`;
+    } else if (wordCount > 100) {
+      analysis += `${templates.strengths}詳細な説明ができています。\n`;
     }
-  };
-  
-  const templates = analysisTemplates[language] || analysisTemplates.ja;
-  
-  // テキストの長さと内容に基づく分析
-  const wordCount = text.split(/\s+/).length;
-  const hasTechnicalTerms = /技術|技术|technical|code|programming|開発|开发|development/i.test(text);
-  const hasTeamTerms = /チーム|团队|team|協力|合作|collaboration/i.test(text);
-  
-  let analysis = "";
-  
-  if (wordCount < 20) {
-    analysis += `${templates.areas}回答が短すぎます。具体的な例や詳細を追加してください。\n`;
-  } else if (wordCount > 100) {
-    analysis += `${templates.strengths}詳細な説明ができています。\n`;
+    
+    if (hasTechnicalTerms) {
+      analysis += `${templates.strengths}技術的な内容が含まれています。\n`;
+    }
+    
+    if (hasTeamTerms) {
+      analysis += `${templates.strengths}チームワークの視点があります。\n`;
+    }
+    
+    if (!hasTechnicalTerms && !hasTeamTerms) {
+      analysis += `${templates.suggestions}具体的な技術例やチーム経験を追加してください。\n`;
+    }
+    
+    return analysis || templates.feedback;
   }
-  
-  if (hasTechnicalTerms) {
-    analysis += `${templates.strengths}技術的な内容が含まれています。\n`;
-  }
-  
-  if (hasTeamTerms) {
-    analysis += `${templates.strengths}チームワークの視点があります。\n`;
-  }
-  
-  if (!hasTechnicalTerms && !hasTeamTerms) {
-    analysis += `${templates.suggestions}具体的な技術例やチーム経験を追加してください。\n`;
-  }
-  
-  return analysis || templates.feedback;
 }
 
 // --- WebSocket broadcast helper ---
@@ -271,8 +267,8 @@ function broadcast(obj) {
 }
 
 // --- API ---
-// 手動読み上げ（多言語対応）
-app.post("/speak", (req, res) => {
+// 手動読み上げ（多言語対応・LLM統合版）
+app.post("/speak", async (req, res) => {
   try {
     const { text, language, aiRequest } = req.body || {};
     if (!text) {
@@ -284,10 +280,10 @@ app.post("/speak", (req, res) => {
     log(`POST /speak (${lang}): "${text}"`);
     
     // AI処理を実行
-    const aiResponse = processWithAI(text, lang);
+    const aiResponse = await processWithAI(text, lang);
     
     // 高度なAI分析も実行
-    const detailedAnalysis = analyzeResponseWithAI(text, lang);
+    const detailedAnalysis = await analyzeResponseWithAI(text, lang);
     
     // レスポンスデータを構築
     const responseData = {

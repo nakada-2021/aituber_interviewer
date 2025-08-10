@@ -1,0 +1,104 @@
+{
+  "defaultProvider": "local",
+  "providers": {
+    "local": {
+      "name": "Local LLM",
+      "type": "local",
+      "enabled": true,
+      "config": {
+        "baseUrl": "http://localhost:11434",
+        "model": "llama2:7b",
+        "timeout": 30000,
+        "maxTokens": 1000,
+        "temperature": 0.7
+      }
+    },
+    "openai": {
+      "name": "OpenAI GPT",
+      "type": "openai",
+      "enabled": false,
+      "config": {
+        "apiKey": "",
+        "model": "gpt-3.5-turbo",
+        "baseUrl": "https://api.openai.com/v1",
+        "timeout": 30000,
+        "maxTokens": 1000,
+        "temperature": 0.7
+      }
+    },
+    "anthropic": {
+      "name": "Anthropic Claude",
+      "type": "anthropic",
+      "enabled": false,
+      "config": {
+        "apiKey": "",
+        "model": "claude-3-sonnet-20240229",
+        "baseUrl": "https://api.anthropic.com",
+        "timeout": 30000,
+        "maxTokens": 1000,
+        "temperature": 0.7
+      }
+    },
+    "google": {
+      "name": "Google Gemini",
+      "type": "google",
+      "enabled": false,
+      "config": {
+        "apiKey": "",
+        "model": "gemini-pro",
+        "baseUrl": "https://generativelanguage.googleapis.com",
+        "timeout": 30000,
+        "maxTokens": 1000,
+        "temperature": 0.7
+      }
+    },
+    "ollama": {
+      "name": "Ollama",
+      "type": "ollama",
+      "enabled": true,
+      "config": {
+        "baseUrl": "http://localhost:11434",
+        "model": "llama2:7b",
+        "timeout": 30000,
+        "maxTokens": 1000,
+        "temperature": 0.7
+      }
+    }
+  },
+  "prompts": {
+    "interviewer": {
+      "ja": {
+        "system": "あなたは経験豊富な面接官です。応募者の回答に対して、建設的で具体的なフィードバックを提供してください。",
+        "user": "以下の回答に対して、面接官として適切なフィードバックを日本語で提供してください：\n\n{text}",
+        "response": "面接官としてのフィードバック："
+      },
+      "zh": {
+        "system": "你是一位经验丰富的面试官。请对申请人的回答提供建设性和具体的反馈。",
+        "user": "请作为面试官对以下回答提供适当的反馈（用中文）：\n\n{text}",
+        "response": "面试官反馈："
+      },
+      "en": {
+        "system": "You are an experienced interviewer. Please provide constructive and specific feedback on the candidate's response.",
+        "user": "As an interviewer, please provide appropriate feedback on the following response:\n\n{text}",
+        "response": "Interviewer feedback:"
+      }
+    },
+    "analysis": {
+      "ja": {
+        "system": "面接回答の分析専門家として、回答の強み、改善点、具体的な提案を提供してください。",
+        "user": "以下の面接回答を分析してください：\n\n{text}",
+        "response": "分析結果："
+      },
+      "zh": {
+        "system": "作为面试回答分析专家，请提供回答的优势、改进点和具体建议。",
+        "user": "请分析以下面试回答：\n\n{text}",
+        "response": "分析结果："
+      },
+      "en": {
+        "system": "As an interview response analysis expert, please provide strengths, areas for improvement, and specific suggestions.",
+        "user": "Please analyze the following interview response:\n\n{text}",
+        "response": "Analysis results:"
+      }
+    }
+  }
+}

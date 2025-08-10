@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "start:ollama": "./start-ollama.sh",
+    "start:openai": "./start-openai.sh"
   },
   "dependencies": {
     "express": "^4.19.2",

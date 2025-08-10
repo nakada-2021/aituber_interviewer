@@ -17,7 +17,7 @@
     .container {
       max-width: 1200px;
       margin: 0 auto;
-      background: rgba(255, 255, 255, 0.95);
+      background: white;
       border-radius: 15px;
       padding: 30px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
@@ -25,7 +25,7 @@
     
     h1 {
       text-align: center;
-      color: #4a5568;
+      color: #2d3748;
       margin-bottom: 30px;
       font-size: 2.5em;
       text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
@@ -35,37 +35,34 @@
       text-align: center;
       margin-bottom: 30px;
       padding: 20px;
-      background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
-      border-radius: 10px;
-      border: 2px solid #e2e8f0;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      border-radius: 15px;
+      color: white;
     }
     
     .lang-btn {
-      display: inline-block;
-      margin: 0 10px;
+      background: rgba(255,255,255,0.2);
+      border: 2px solid rgba(255,255,255,0.3);
+      color: white;
       padding: 12px 24px;
-      font-size: 16px;
-      font-weight: 600;
-      border: 2px solid #cbd5e0;
+      margin: 0 10px;
       border-radius: 25px;
-      background: white;
-      color: #4a5568;
       cursor: pointer;
+      font-size: 16px;
       transition: all 0.3s ease;
-      text-decoration: none;
+      backdrop-filter: blur(10px);
     }
     
     .lang-btn:hover {
+      background: rgba(255,255,255,0.3);
       transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-      border-color: #667eea;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
     }
     
     .lang-btn.active {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      border-color: #667eea;
-      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+      background: rgba(255,255,255,0.4);
+      border-color: rgba(255,255,255,0.8);
+      box-shadow: 0 0 20px rgba(255,255,255,0.5);
     }
     
     .main-content {
@@ -95,9 +92,9 @@
     }
     
     .control-group {
-      margin-bottom: 25px;
+      background: #f7fafc;
       padding: 20px;
-      background: white;
+      margin: 20px 0;
       border-radius: 10px;
       border: 1px solid #e2e8f0;
     }
@@ -105,9 +102,8 @@
     .control-group h3 {
       margin-top: 0;
       color: #2d3748;
-      border-bottom: 2px solid #e2e8f0;
+      border-bottom: 2px solid #4299e1;
       padding-bottom: 10px;
-      font-size: 1.3em;
     }
     
     .btn {
@@ -118,15 +114,14 @@
       margin: 5px;
       border-radius: 8px;
       cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 16px;
       transition: all 0.3s ease;
       box-shadow: 0 4px 15px rgba(66, 153, 225, 0.3);
     }
     
     .btn:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(66, 153, 225, 0.4);
+      box-shadow: 0 6px 20px rgba(66, 153, 225, 0.4);
     }
     
     .btn:active {
@@ -163,10 +158,10 @@
     input[type="text"], textarea {
       width: 100%;
       padding: 12px;
-      margin: 8px 0;
+      margin: 10px 0;
       border: 2px solid #e2e8f0;
       border-radius: 8px;
-      font-size: 14px;
+      font-size: 16px;
       transition: border-color 0.3s ease;
       box-sizing: border-box;
     }
@@ -218,25 +213,18 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 15px;
+      margin: 15px 0;
     }
     
     .test-btn {
-      background: linear-gradient(135deg, #9f7aea 0%, #805ad5 100%);
-      color: white;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 20px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-      transition: all 0.3s ease;
-      box-shadow: 0 4px 15px rgba(159, 122, 234, 0.3);
+      background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+      flex: 1;
+      min-width: 120px;
+      text-align: center;
     }
     
     .test-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(159, 122, 234, 0.4);
+      box-shadow: 0 6px 20px rgba(72, 187, 120, 0.4);
     }
     
     .expression-buttons {
@@ -264,6 +252,42 @@
       box-shadow: 0 8px 25px rgba(246, 173, 85, 0.4);
     }
     
+    /* LLMプロバイダーボタンのスタイル */
+    .llm-provider-btn {
+      background: linear-gradient(135deg, #9f7aea 0%, #805ad5 100%);
+      color: white;
+      border: none;
+      padding: 15px 20px;
+      margin: 5px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(159, 122, 234, 0.3);
+      min-width: 120px;
+      text-align: center;
+      line-height: 1.2;
+    }
+    
+    .llm-provider-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(159, 122, 234, 0.4);
+    }
+    
+    .llm-provider-btn.active {
+      background: linear-gradient(135deg, #f6ad55 0%, #ed8936 100%);
+      box-shadow: 0 0 20px rgba(246, 173, 85, 0.5);
+      transform: scale(1.05);
+    }
+    
+    .llm-provider-btn small {
+      font-size: 11px;
+      opacity: 0.8;
+      display: block;
+      margin-top: 5px;
+    }
+    
+    /* レスポンシブデザイン */
     @media (max-width: 768px) {
       .main-content {
         grid-template-columns: 1fr;
@@ -271,12 +295,27 @@
       
       .container {
         padding: 20px;
+        margin: 10px;
       }
       
       .lang-btn {
         margin: 5px;
         padding: 10px 20px;
         font-size: 14px;
+      }
+      
+      .test-buttons {
+        flex-direction: column;
+      }
+      
+      .test-btn {
+        min-width: auto;
+      }
+      
+      .llm-provider-btn {
+        min-width: 100px;
+        padding: 12px 16px;
+        font-size: 12px;
       }
     }
   </style>
@@ -301,6 +340,14 @@
     <!-- AI機能説明 -->
     <div style="background: linear-gradient(135deg, #e6fffa 0%, #b2f5ea 100%); border-radius: 10px; padding: 20px; margin-bottom: 20px; border: 2px solid #81e6d9;">
       <h3 style="margin-top: 0; color: #2d3748;">🤖 AI機能 / AI Features / AI功能</h3>
+      
+      <!-- LLMプロバイダー選択 -->
+      <div style="margin-bottom: 15px;">
+        <h4 style="margin: 10px 0; color: #2d3748;">🔧 LLMプロバイダー選択 / LLM Provider Selection / LLM提供商选择</h4>
+        <div id="llmProviderSelector" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;"></div>
+        <div id="llmStatus" style="font-size: 14px; color: #4a5568; margin-top: 5px;"></div>
+      </div>
+      
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; font-size: 14px;">
         <div>
           <strong>🇯🇵 日本語:</strong>
