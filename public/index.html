@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live2D Interview Mock</title>
+  <style>
+    body { margin:0; font-family: ui-sans-serif, system-ui; background:#0b1020; color:#f3f5ff; }
+    header { padding:12px 16px; background:#121735; position:sticky; top:0; z-index:10; }
+    .wrap { display:grid; grid-template-columns: 3fr 2fr; gap:12px; padding:12px; height: calc(100vh - 56px); }
+    .panel { background:#121735; border:1px solid #202750; border-radius:12px; padding:12px; overflow:auto; }
+    .row { display:flex; gap:8px; align-items:center; margin:8px 0; }
+    button { background:#2a5fff; color:white; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; }
+    button.secondary { background:#233; }
+    textarea, input { width:100%; background:#0e1328; color:#dfe6ff; border:1px solid #243058; border-radius:8px; padding:8px; }
+    .live2d { width:100%; height:100%; background:#0a0f24; display:flex; align-items:center; justify-content:center; position:relative; }
+    canvas { border-radius:12px; }
+    .ctx { font-size:12px; color:#a7b1d6; white-space:pre-wrap; }
+    .logs { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; }
+    .rec { position:absolute; top:10px; left:10px; padding:2px 6px; border-radius:6px; background:#a00; color:#fff; display:none; }
+  </style>
+  <!-- CDN: Pixi + pixi-live2d-display v4 -->
+  <script src="https://unpkg.com/pixi.js@7/dist/pixi.min.js"></script>
+  <script src="https://unpkg.com/pixi-live2d-display@4"></script>
+</head>
+<body>
+  <header>
+    <strong>Live2D Interview Mock</strong>
+  </header>
+  <div class="wrap">
+    <div class="panel live2d">
+      <div class="rec" id="recBadge">● REC</div>
+      <div id="stage"></div>
+    </div>
+    <div class="panel">
+      <div class="row">
+        <button id="btnAsk">/ask-next</button>
+        <button class="secondary" id="btnSpeak">/speak</button>
+        <input id="inputText" placeholder="手動で読み上げるテキスト" />
+      </div>
+      <div class="row">
+        <input id="scoreJson" placeholder='{"tech_fit":4, "teamwork":5}' />
+        <button id="btnScore">/score</button>
+      </div>
+      <div class="row">
+        <button id="btnStartRec">録画開始</button>
+        <button class="secondary" id="btnStopRec">録画停止</button>
+      </div>
+      <h4>質問のコンテキスト（疑似RAG）</h4>
+      <div class="ctx" id="ctx"></div>
+      <h4>ログ</h4>
+      <div class="logs" id="logs"></div>
+    </div>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

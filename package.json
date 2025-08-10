@@ -1,0 +1,13 @@
+{
+  "name": "live2d-interview-mock",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ws": "^8.18.0",
+    "open": "^10.1.0"
+  }
+}
