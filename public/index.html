@@ -17,7 +17,13 @@
     canvas { border-radius:12px; }
     .ctx { font-size:12px; color:#a7b1d6; white-space:pre-wrap; }
     .logs { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; }
-    .rec { position:absolute; top:10px; left:10px; padding:2px 6px; border-radius:6px; background:#a00; color:#fff; display:none; }
+    .rec { position:absolute; top:10px; left:10px; padding:2px 6px; border-radius:6px; background:#a00; color:#fff; display:none; font-size:11px; font-weight:bold; }
+    .status { position:absolute; top:10px; right:10px; padding:4px 8px; border-radius:6px; background:#333; color:#fff; font-size:11px; }
+    .status.success { background:#0a5; }
+    .status.warning { background:#a50; }
+    .status.error { background:#a00; }
+    .loading { display:inline-block; width:12px; height:12px; border:2px solid #f3f5ff; border-top:2px solid transparent; border-radius:50%; animation:spin 1s linear infinite; margin-right:8px; }
+    @keyframes spin { 0% { transform:rotate(0deg); } 100% { transform:rotate(360deg); } }
   </style>
   <!-- CDN: Pixi + pixi-live2d-display v4 -->
   <script src="https://unpkg.com/pixi.js@7/dist/pixi.min.js"></script>
@@ -30,6 +36,7 @@
   <div class="wrap">
     <div class="panel live2d">
       <div class="rec" id="recBadge">● REC</div>
+      <div class="status" id="statusBadge">初期化中...</div>
       <div id="stage"></div>
     </div>
     <div class="panel">
@@ -45,6 +52,23 @@
       <div class="row">
         <button id="btnStartRec">録画開始</button>
         <button class="secondary" id="btnStopRec">録画停止</button>
+      </div>
+      <div class="row">
+        <button class="secondary" onclick="setExpression('happy')">😊 Happy</button>
+        <button class="secondary" onclick="setExpression('sad')">😢 Sad</button>
+        <button class="secondary" onclick="setExpression('angry')">😠 Angry</button>
+        <button class="secondary" onclick="setExpression('surprised')">😲 Surprised</button>
+      </div>
+      <div class="row">
+        <button class="secondary" onclick="setExpression('serious')">😐 Serious</button>
+        <button class="secondary" onclick="setExpression('determined')">😤 Determined</button>
+        <button class="secondary" onclick="setExpression('focused')">🤔 Focused</button>
+        <button class="secondary" onclick="setExpression('neutral')">😐 Neutral</button>
+      </div>
+      <div class="row">
+        <button class="secondary" onclick="testQuestion('技術的な課題にどのように取り組みましたか？')">🔧 技術質問</button>
+        <button class="secondary" onclick="testQuestion('チームでの対立をどのように解決しましたか？')">👥 チーム質問</button>
+        <button class="secondary" onclick="testQuestion('プロジェクトの成功体験を教えてください')">🎉 成功質問</button>
       </div>
       <h4>質問のコンテキスト（疑似RAG）</h4>
       <div class="ctx" id="ctx"></div>
